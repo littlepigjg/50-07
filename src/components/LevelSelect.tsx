@@ -7,6 +7,7 @@ interface LevelSelectProps {
   onSelectLevel: (level: Level) => void;
   onOpenEditor: () => void;
   onImportLevel: () => void;
+  onCollaboration: (level: Level) => void;
   customLevels: Level[];
 }
 
@@ -33,6 +34,7 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
   onSelectLevel,
   onOpenEditor,
   onImportLevel,
+  onCollaboration,
   customLevels,
 }) => {
   const progress = useMemo(() => loadProgress(), []);
@@ -94,6 +96,15 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
             <button onClick={onImportLevel} className="btn-secondary">
               📥 导入关卡
             </button>
+            <button
+              onClick={() => {
+                const firstLevel = LEVELS[0];
+                if (firstLevel) onCollaboration(firstLevel);
+              }}
+              className="btn-secondary !bg-gradient-to-r !from-indigo-500 !to-emerald-500 !text-white !border-0 hover:!from-indigo-600 hover:!to-emerald-600"
+            >
+              👥 协作模式
+            </button>
           </div>
         </div>
 
@@ -142,14 +153,12 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
                 const isCustom = customLevels.some(l => l.id === level.id);
 
                 return (
-                  <button
+                  <div
                     key={level.id}
-                    onClick={() => unlocked && onSelectLevel(level)}
-                    disabled={!unlocked}
                     className={`
                       relative p-4 rounded-xl border-2 transition-all duration-200
                       ${unlocked
-                        ? 'bg-white hover:scale-105 hover:shadow-lg cursor-pointer border-gray-200 hover:border-primary-400'
+                        ? 'bg-white hover:scale-105 hover:shadow-lg border-gray-200 hover:border-primary-400'
                         : 'bg-gray-100 cursor-not-allowed border-gray-200 opacity-60'
                       }
                       ${completed ? 'border-green-400 bg-green-50/30' : ''}
@@ -161,45 +170,63 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
                       </span>
                     )}
 
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold shadow-md">
-                        {unlocked ? (
-                          isCustom ? '✎' : level.id.split('-')[1] || '?'
-                        ) : (
-                          '🔒'
+                    <button
+                      onClick={() => unlocked && onSelectLevel(level)}
+                      disabled={!unlocked}
+                      className="w-full text-left"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold shadow-md">
+                          {unlocked ? (
+                            isCustom ? '✎' : level.id.split('-')[1] || '?'
+                          ) : (
+                            '🔒'
+                          )}
+                        </div>
+                        <DifficultyBadge difficulty={level.difficulty} />
+                      </div>
+
+                      <h3 className="text-sm font-bold text-gray-800 text-left truncate mb-1">
+                        {level.name}
+                      </h3>
+
+                      <div className="flex items-center justify-between mt-2">
+                        <div className="flex gap-0.5">
+                          {level.stars.length > 0 ? (
+                            Array.from({ length: level.stars.length }).map((_, i) => (
+                              <span
+                                key={i}
+                                className={`text-sm ${
+                                  (levelProgress?.starsCollected || 0) > i
+                                    ? 'text-yellow-400'
+                                    : 'text-gray-300'
+                                }`}
+                              >
+                                ★
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-xs text-gray-400">无星</span>
+                          )}
+                        </div>
+                        {completed && (
+                          <span className="text-green-500 text-sm">✓</span>
                         )}
                       </div>
-                      <DifficultyBadge difficulty={level.difficulty} />
-                    </div>
+                    </button>
 
-                    <h3 className="text-sm font-bold text-gray-800 text-left truncate mb-1">
-                      {level.name}
-                    </h3>
-
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="flex gap-0.5">
-                        {level.stars.length > 0 ? (
-                          Array.from({ length: level.stars.length }).map((_, i) => (
-                            <span
-                              key={i}
-                              className={`text-sm ${
-                                (levelProgress?.starsCollected || 0) > i
-                                  ? 'text-yellow-400'
-                                  : 'text-gray-300'
-                              }`}
-                            >
-                              ★
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-xs text-gray-400">无星</span>
-                        )}
-                      </div>
-                      {completed && (
-                        <span className="text-green-500 text-sm">✓</span>
-                      )}
-                    </div>
-                  </button>
+                    {unlocked && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onCollaboration(level);
+                        }}
+                        className="mt-3 w-full py-1.5 text-xs font-medium bg-gradient-to-r from-indigo-500 to-emerald-500 text-white rounded-lg hover:from-indigo-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-1"
+                      >
+                        👥 协作
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>

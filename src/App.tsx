@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import type { Level, GameMode } from './engine/types';
+import type { PlayerRole } from './engine/collaborationTypes';
 import { LEVELS } from './engine/levels';
 import { loadCustomLevels, deleteCustomLevel, importLevelFromJson, saveCustomLevel } from './engine/storage';
 import { LevelSelect } from './components/LevelSelect';
 import { GameScreen } from './components/GameScreen';
 import { LevelEditor } from './components/LevelEditor';
+import { CollaborationSetup } from './components/collaboration/CollaborationSetup';
+import { CollaborationScreen } from './components/collaboration/CollaborationScreen';
 import { v4 as uuidv4 } from 'uuid';
 
 const ImportModal: React.FC<{
@@ -80,6 +83,10 @@ const App: React.FC = () => {
   const [customLevels, setCustomLevels] = useState<Level[]>([]);
   const [showImport, setShowImport] = useState(false);
   const [editLevel, setEditLevel] = useState<Level | undefined>(undefined);
+  const [showCollabSetup, setShowCollabSetup] = useState(false);
+  const [collabLevel, setCollabLevel] = useState<Level | null>(null);
+  const [playerRole, setPlayerRole] = useState<PlayerRole>('player1');
+  const [playerName, setPlayerName] = useState('');
 
   useEffect(() => {
     setCustomLevels(loadCustomLevels());
@@ -121,6 +128,18 @@ const App: React.FC = () => {
     setMode('editor');
   };
 
+  const handleCollaboration = (level: Level) => {
+    setCollabLevel(level);
+    setShowCollabSetup(true);
+  };
+
+  const handleStartCollaboration = (role: PlayerRole, name: string) => {
+    setPlayerRole(role);
+    setPlayerName(name);
+    setShowCollabSetup(false);
+    setMode('collaboration');
+  };
+
   const handleImportDone = () => {
     refreshCustomLevels();
     setShowImport(false);
@@ -135,6 +154,7 @@ const App: React.FC = () => {
           onSelectLevel={handleSelectLevel}
           onOpenEditor={handleOpenEditor}
           onImportLevel={() => setShowImport(true)}
+          onCollaboration={handleCollaboration}
           customLevels={customLevels}
         />
       )}
@@ -150,6 +170,18 @@ const App: React.FC = () => {
           }
           isCustom={isCustom}
           onDeleteCustom={isCustom ? handleDeleteCustom : undefined}
+        />
+      )}
+
+      {mode === 'collaboration' && collabLevel && (
+        <CollaborationScreen
+          level={collabLevel}
+          playerName={playerName}
+          playerRole={playerRole}
+          onBack={() => {
+            setMode('menu');
+            setCollabLevel(null);
+          }}
         />
       )}
 
@@ -171,6 +203,16 @@ const App: React.FC = () => {
         <ImportModal
           onClose={() => setShowImport(false)}
           onImport={handleImportDone}
+        />
+      )}
+
+      {showCollabSetup && collabLevel && (
+        <CollaborationSetup
+          onStart={handleStartCollaboration}
+          onCancel={() => {
+            setShowCollabSetup(false);
+            setCollabLevel(null);
+          }}
         />
       )}
     </div>

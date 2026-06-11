@@ -101,7 +101,7 @@ export interface LevelProgress {
   bestSteps: number;
 }
 
-export type GameMode = 'menu' | 'play' | 'editor';
+export type GameMode = 'menu' | 'play' | 'editor' | 'collaboration';
 
 export type EditorTool =
   | 'select'

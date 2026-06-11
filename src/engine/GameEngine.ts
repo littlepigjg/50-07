@@ -294,6 +294,14 @@ export function generateExecutionPlan(
     }
   }
 
+  if (program.functions) {
+    for (const [funcId, funcBlocks] of Object.entries(program.functions)) {
+      if (funcBlocks && funcBlocks.length > 0) {
+        functions[funcId] = funcBlocks;
+      }
+    }
+  }
+
   const mainBlocks = program.main.filter((b) => b.type !== 'function');
 
   for (const block of mainBlocks) {
